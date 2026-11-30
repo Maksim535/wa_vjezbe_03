@@ -1,10 +1,10 @@
 <script setup>
 import Header from './components/Header.vue'
-import PizzaList from './components/PizzaList.vue'
+import { RouterView } from 'vue-router'
 </script>
 
 <template>
   <Header />
-  <PizzaList />
- 
+  <RouterView />
 </template>
+
