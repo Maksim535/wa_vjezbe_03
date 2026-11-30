@@ -1,4 +1,3 @@
-
 <script setup>
 import { ref, computed, watch } from 'vue'
 
@@ -9,7 +8,7 @@ const props = defineProps({
   }
 })
 
-const emit = defineEmits(['close'])
+const emit = defineEmits(['close', 'dodaj-u-kosaricu'])
 
 const odabranaVelicina = ref('mala')
 const kolicina = ref(1)
@@ -25,6 +24,15 @@ const ukupnaCijena = computed(() => {
     kolicina.value
   ).toFixed(2)
 })
+
+function dodajUKosaricu() {
+  emit('dodaj-u-kosaricu', {
+    naziv: props.odabranaPizza.naziv,
+    velicina: odabranaVelicina.value,
+    kolicina: kolicina.value,
+    cijena: Number(ukupnaCijena.value)
+  })
+}
 </script>
 
 <template>
@@ -37,14 +45,13 @@ const ukupnaCijena = computed(() => {
 
         <button
           @click="emit('close')"
-          class="text-2xl font-bold hover:text-orange-400 cursor-pointer"
+          class="text-2xl font-bold cursor-pointer"
         >
           ×
         </button>
       </div>
 
       <div class="flex flex-wrap gap-6 items-center justify-between">
-
         <div class="flex gap-2">
           <button
             v-for="(cijena, velicina) in odabranaPizza.cijene"
@@ -79,10 +86,16 @@ const ukupnaCijena = computed(() => {
           </button>
         </div>
 
-        <div class="text-lg font-bold text-orange-400">
+        <div class="font-bold text-orange-400">
           Ukupno: {{ ukupnaCijena }} €
         </div>
 
+        <button
+          @click="dodajUKosaricu"
+          class="bg-green-600 hover:bg-green-700 px-5 py-3 rounded-lg font-bold cursor-pointer"
+        >
+          + Dodaj u košaricu
+        </button>
       </div>
     </div>
   </div>

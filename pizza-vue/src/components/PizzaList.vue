@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import axios from 'axios'
 import OrderFooter from './OrderFooter.vue'
 
@@ -22,6 +22,35 @@ onMounted(() => {
 })
 
 const odabrana_pizza = ref(null)
+
+const kosarica = ref([])
+
+function dodajUKosaricu(stavka) {
+  const postojeca = kosarica.value.find(
+    p => p.naziv === stavka.naziv && p.velicina === stavka.velicina
+  )
+
+  if (postojeca) {
+    postojeca.kolicina += stavka.kolicina
+    postojeca.cijena += stavka.cijena
+  } else {
+    kosarica.value.push({ ...stavka })
+  }
+
+  odabrana_pizza.value = null
+}
+
+
+function obrisiIzKosarice(index) {
+  kosarica.value.splice(index, 1)
+}
+
+const ukupnoKosarica = computed(() => {
+  return kosarica.value.reduce((zbroj, stavka) => {
+    return zbroj + stavka.cijena
+  }, 0)
+})
+
 
 function odaberiPizzu(pizza) {
   odabrana_pizza.value = pizza
@@ -77,8 +106,52 @@ function odaberiPizzu(pizza) {
     </div>
   </div>
 
+
+<div
+  v-if="kosarica.length > 0"
+  class="max-w-6xl mx-auto bg-white p-6 rounded-xl shadow-lg my-6"
+>
+  <h2 class="text-2xl font-bold text-orange-600 mb-4">
+    🛒 Moja košarica
+  </h2>
+
+  <div
+    v-for="(stavka, index) in kosarica"
+    :key="`${stavka.naziv}-${stavka.velicina}`"
+    class="flex items-center justify-between gap-4 border-b py-3"
+  >
+    <span>
+      {{ stavka.naziv }} – {{ stavka.velicina }}
+      ({{ stavka.kolicina }} kom.)
+    </span>
+
+    <div class="flex items-center gap-4">
+      <span class="font-bold">
+        {{ stavka.cijena.toFixed(2) }} €
+      </span>
+
+      <button
+        @click="obrisiIzKosarice(index)"
+        class="bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded-lg cursor-pointer"
+      >
+        Obriši
+      </button>
+    </div>
+  </div>
+
+  <div class="flex justify-between items-center mt-5">
+    <span class="text-xl font-bold">Ukupno:</span>
+
+    <span class="text-2xl font-bold text-orange-600">
+      {{ ukupnoKosarica.toFixed(2) }} €
+    </span>
+  </div>
+</div>
+
+
   <OrderFooter v-if="odabrana_pizza" :odabrana-pizza="odabrana_pizza"
-  @close="odabrana_pizza = null"/>
+  @close="odabrana_pizza = null"
+  @dodaj-u-kosaricu="dodajUKosaricu"/>
 
 </template>
 
